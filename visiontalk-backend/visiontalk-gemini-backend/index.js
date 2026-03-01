@@ -12,7 +12,7 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
   "http://localhost:5173",
   "http://localhost:3000",
-].filter(Boolean); // Remove undefined values
+].filter(Boolean);
 
 app.use(
   cors({
@@ -33,33 +33,15 @@ app.use(
   })
 );
 
+// handle preflight
 app.options("*", cors());
 
 app.use(express.json({ limit: "15mb" }));
 
-const PORT = process.env.PORT || 8080;
-
-// Gemini key: set GEMINI_API_KEY (recommended) or GOOGLE_API_KEY
-// SECURITY: Never log or expose the API key
+// Gemini key
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-<<<<<<< HEAD
-if (!apiKey) {
-  console.error("❌ ERROR: GEMINI_API_KEY is missing!");
-  console.error("Please set GEMINI_API_KEY in your .env file.");
-  console.error("Get your API key from: https://aistudio.google.com/app/apikey");
-  process.exit(1);
-}
-
-// Verify API key is not empty string
-if (apiKey.trim().length === 0) {
-  console.error("❌ ERROR: GEMINI_API_KEY is empty!");
-  console.error("Please set a valid GEMINI_API_KEY in your .env file.");
-=======
-
 if (!apiKey || apiKey.trim().length === 0) {
   console.error("❌ ERROR: GEMINI_API_KEY or GOOGLE_API_KEY is missing/empty!");
-  console.error("Please set GEMINI_API_KEY or GOOGLE_API_KEY in your .env file.");
->>>>>>> 974bd04 (test)
   process.exit(1);
 }
 
@@ -88,7 +70,7 @@ app.post("/api/visiontalk", async (req, res) => {
     const img = parseDataUrl(imageBase64);
     if (!img) {
       return res.status(400).json({
-        error: "Invalid imageBase64. Expected data:image/png;base64,...."
+        error: "Invalid imageBase64. Expected data:image/png;base64,....",
       });
     }
 
@@ -105,7 +87,6 @@ app.post("/api/visiontalk", async (req, res) => {
 
     const contents = [];
 
-    // System instruction (kept as user-role text as you did)
     contents.push({
       role: "user",
       parts: [
@@ -116,15 +97,15 @@ app.post("/api/visiontalk", async (req, res) => {
             "If reading text, preserve formatting and mention uncertain words. " +
             "\n\n⚠️ CRITICAL LANGUAGE RULE: " +
             "If the user's question contains a language instruction (like 'CRITICAL: You MUST answer ONLY in...'), " +
-            "you MUST follow that instruction EXACTLY. Respond ONLY in the specified language."
-        }
-      ]
+            "you MUST follow that instruction EXACTLY. Respond ONLY in the specified language.",
+        },
+      ],
     });
 
     for (const m of safeHistory) {
       contents.push({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content }]
+        parts: [{ text: m.content }],
       });
     }
 
@@ -132,21 +113,13 @@ app.post("/api/visiontalk", async (req, res) => {
       role: "user",
       parts: [
         { text: question },
-        {
-          inlineData: {
-            mimeType: img.mimeType,
-            data: img.data
-          }
-        }
-      ]
+        { inlineData: { mimeType: img.mimeType, data: img.data } },
+      ],
     });
 
-    const result = await ai.models.generateContent({
-      model: MODEL,
-      contents
-    });
-
+    const result = await ai.models.generateContent({ model: MODEL, contents });
     const answerText = result?.text || "";
+
     if (!answerText.trim()) {
       return res.status(500).json({ error: "Gemini returned empty response." });
     }
@@ -159,11 +132,4 @@ app.post("/api/visiontalk", async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
 export default app;
-=======
-app.listen(PORT, () => {
-  console.log(`✅ Backend running on http://localhost:${PORT}`);
-  console.log(`✅ Model: ${MODEL}`);
-});
->>>>>>> 974bd04 (test)
