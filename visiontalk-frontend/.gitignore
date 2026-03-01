@@ -1,4 +1,9 @@
 node_modules
 dist
 .vscode
+<<<<<<< HEAD
 .DS_Store
+=======
+.DS_Store
+.env
+>>>>>>> 974bd04 (test)

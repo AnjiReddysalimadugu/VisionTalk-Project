@@ -547,7 +547,8 @@ If you use any other language, the response is INCORRECT.
     console.log("Final Question (first 200 chars):", finalQuestion.substring(0, 200));
     
     try {
-      const res = await fetch("http://localhost:8080/api/visiontalk", {
+      const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+      const res = await fetch(`${API_BASE}/api/visiontalk`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
