@@ -168,9 +168,4 @@ app.post("/api/visiontalk", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`✅ Gemini backend running on http://localhost:${PORT}`);
-  console.log(`✅ Model: ${MODEL}`);
-  console.log(`✅ API key configured (length: ${apiKey.length} chars)`);
-  // SECURITY: Never log the actual API key value
-});
+export default app;
