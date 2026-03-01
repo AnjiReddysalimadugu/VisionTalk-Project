@@ -547,7 +547,7 @@ If you use any other language, the response is INCORRECT.
     console.log("Final Question (first 200 chars):", finalQuestion.substring(0, 200));
     
     try {
-      const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+      const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://visiontalk-backend.vercel.app").replace(/\/$/, "");
       const res = await fetch(`${API_BASE}/api/visiontalk`, {
         method: "POST",
         headers: { 
